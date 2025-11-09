@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&M Admin Panel - Hisar</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --warning: #ea580c;
+            --warning-bg: #fed7aa;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --info: #0891b2;
+            --info-bg: #cffafe;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: transform 0.3s;
+            z-index: 1000;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 20px 12px;
+        }
+
+        .sidebar-nav li { margin-bottom: 8px; }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 10px;
+            font-weight: 500;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .sidebar-nav a .icon {
+            margin-right: 12px;
+            font-size: 1.3rem;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(59,130,246,0.15);
+            transform: translateX(4px);
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            margin-left: 260px;
+            transition: margin-left 0.3s;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 32px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .header-left { display: flex; align-items: center; }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-right: 20px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .menu-toggle:hover { background: var(--bg); }
+
+        .header-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        main { padding: 32px; }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        
+        .view.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #fff, #f8fafc);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .card p {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            opacity: 0.1;
+        }
+
+        .data-table-section {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            padding: 28px;
+            border: 1px solid var(--border);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .table-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .table-view { display: block; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            table-layout: auto;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--bg);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        td {
+            font-size: 0.875rem;
+        }
+
+        /* Specific column widths for consistency */
+        th:first-child, td:first-child { 
+            min-width: 140px;
+            max-width: 180px;
+        }
+
+        /* Action columns */
+        th:last-child, td:last-child {
+            min-width: 180px;
+            position: sticky;
+            right: 0;
+            background: white;
+            box-shadow: -2px 0 4px rgba(0,0,0,0.05);
+        }
+
+        thead th:last-child {
+            background: var(--bg);
+        }
+
+        tbody tr:hover td:last-child {
+            background: #f8fafc;
+        }
+
+        /* Ensure text wraps properly in narrow cells */
+        td:not(:last-child) {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Make sure action buttons fit well */
+        td:last-child {
+            display: flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        tbody tr { transition: background 0.2s; }
+        tbody tr:hover { background: #f8fafc; }
+
+        /* Booking table specific styling for better readability */
+        #booking-table-body td:nth-child(2),
+        #booking-table-body td:nth-child(3) {
+            max-width: 150px;
+            white-space: normal;
+            line-height: 1.4;
+        }
+
+        /* Status column consistent width */
+        td:has(.status) {
+            min-width: 120px;
+        }
+
+        /* Empty row styling */
+        .empty-table-msg td {
+            white-space: normal !important;
+            text-align: center !important;
+            position: static !important;
+            box-shadow: none !important;
+        }
+
+        .card-view { display: none; }
+
+        .data-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .data-card:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .data-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-card-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            margin-bottom: 4px;
+        }
+
+        .data-card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .data-card-body {
+            display: grid;
+            gap: 12px;
+        }
+
+        .data-card-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .data-card-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .data-card-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .data-card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.Pending { background: var(--warning-bg); color: var(--warning); }
+        .status.InProgress { background: var(--info-bg); color: var(--info); }
+        .status.Completed { background: var(--success-bg); color: var(--success); }
+        .status.Cancelled { background: var(--danger-bg); color: var(--danger); }
+        .status.Available { background: var(--success-bg); color: var(--success); }
+        .status.OnDuty, .status.InUse { background: var(--warning-bg); color: var(--warning); }
+        .status.UnderMaintenance { background: var(--danger-bg); color: var(--danger); }
+        .status.New { background: var(--info-bg); color: var(--info); }
+        .status.Contacted { background: var(--success-bg); color: var(--success); }
+        .status.Closed { background: var(--danger-bg); color: var(--danger); }
+
+        .empty-table-msg {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            display: none;
+        }
+        
+        .empty-table-msg.visible { display: table-row; }
+
+        .empty-card-msg {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            background: white;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .empty-card-msg.visible { display: block; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37,99,235,0.4);
+        }
+
+        .btn-edit, .btn-delete, .btn-view {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-edit { 
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+        }
+        
+        .btn-delete { 
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 2px 8px rgba(220,38,38,0.3);
+        }
+        
+        .btn-view { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+        }
+
+        .btn-edit:hover, .btn-delete:hover, .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            overflow: auto;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: #fff;
+            margin: 3% auto;
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 640px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .close-btn {
+            color: var(--text-light);
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .close-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .form-group input[readonly], .form-group textarea[readonly] {
+            background: var(--bg);
+            cursor: not-allowed;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-260px); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: block; }
+            .dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+            
+            /* Better table scrolling on tablets */
+            .table-container {
+                max-height: 500px;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+                font-size: 0.813rem;
+            }
+            
+            .btn-edit, .btn-delete, .btn-view {
+                padding: 6px 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-view { display: none !important; }
+            .card-view { display: block; }
+            main { padding: 20px; }
+            .header { padding: 16px 20px; }
+            .header-title h2 { font-size: 1.25rem; }
+            .user-info { display: none; }
+            .dashboard-cards { grid-template-columns: 1fr; gap: 16px; }
+            .card { padding: 20px; }
+            .card p { font-size: 2rem; }
+            .modal-content { margin: 5% auto; width: 95%; padding: 24px; }
+            .form-row { grid-template-columns: 1fr; }
+            .data-table-section { padding: 20px; }
+            .table-header { flex-direction: column; align-items: stretch; }
+            .btn-primary { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar { width: 100%; transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .card-icon { display: none; }
+            .data-card-actions { flex-direction: column; }
+            .btn-edit, .btn-delete, .btn-view { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>P&M Admin</h3>
+            <p>Hisar, Haryana</p>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#dashboard" class="nav-link active"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="#enquiries" class="nav-link"><span class="icon">📞</span> Enquiries</a></li>
+                <li><a href="#bookings" class="nav-link"><span class="icon">📝</span> Bookings</a></li>
+                <li><a href="#drivers" class="nav-link"><span class="icon">👥</span> Staff</a></li>
+                <li><a href="#vehicles" class="nav-link"><span class="icon">🚚</span> Vehicles</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <div class="menu-toggle" id="menu-toggle">☰</div>
+                <div class="header-title">
+                    <h2 id="page-title">Dashboard</h2>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <span style="font-weight:600;font-size:0.875rem;">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section id="dashboard-view" class="view active">
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <h3>New Enquiries</h3>
+                        <p id="stat-new-enquiries">0</p>
+                        <span class="card-icon">📞</span>
+                    </div>
+                    <div class="card">
+                        <h3>Total Bookings</h3>
+                        <p id="stat-total-bookings">0</p>
+                        <span class="card-icon">📝</span>
+                    </div>
+                    <div class="card">
+                        <h3>Available Staff</h3>
+                        <p id="stat-available-drivers">0</p>
+                        <span class="card-icon">👥</span>
+                    </div>
+                    <div class="card">
+                        <h3>Available Vehicles</h3>
+                        <p id="stat-available-vehicles">0</p>
+                        <span class="card-icon">🚚</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="enquiries-view" class="view">
+                <div class="data-table-section">
+                    <div class="table-header"><h2>Handle Enquiries</h2></div>
+                    <div class="table-container table-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th><th>Name</th><th>Phone</th><th>Message</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enquiry-table-body">
+                                <tr id="no-enquiries-msg" class="empty-table-msg">
+                                    <td colspan="6">No new enquiries found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-view" id="enquiry-card-view">
+                        <div id="no-enquiries-card-msg" class="empty-card-msg">No new enquiries found.</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bookings-view" class="view">
+                <div class="data-table-section">
+                    <div class="table-header">
+                        <h2>Manage Bookings</h2>
+                        <button id="add-booking-btn" class="btn-primary"><span>+</span> Add New Work</button>
+                    </div>
+                    <div class="table-container table-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th><th>From</th><th>To</th><th>Date</th><th>Driver</th><th>Helper</th><th>Vehicle</th><th>Amount</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booking-table-body">
+                                <tr id="no-bookings-msg" class="empty-table-msg">
+                                    <td colspan="10">No bookings found. Add one to get started!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-view" id="booking-card-view">
+                        <div id="no-bookings-card-msg" class="empty-card-msg">No bookings found. Add one to get started!</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="drivers-view" class="view">
+                <div class="data-table-section">
+                    <div class="table-header">
+                        <h2>Manage Staff</h2>
+                        <button id="add-driver-btn" class="btn-primary"><span>+</span> Add New Member</button>
+                    </div>
+                    <div class="table-container table-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th><th>Phone</th><th>Role</th><th>License No.</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="driver-table-body">
+                                <tr id="no-drivers-msg" class="empty-table-msg">
+                                    <td colspan="6">No staff members found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-view" id="driver-card-view">
+                        <div id="no-drivers-card-msg" class="empty-card-msg">No staff members found.</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="vehicles-view" class="view">
+                <div class="data-table-section">
+                    <div class="table-header">
+                        <h2>Manage Vehicles</h2>
+                        <button id="add-vehicle-btn" class="btn-primary"><span>+</span> Add New Vehicle</button>
+                    </div>
+                    <div class="table-container table-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th><th>Reg. Number</th><th>Type</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicle-table-body">
+                                <tr id="no-vehicles-msg" class="empty-table-msg">
+                                    <td colspan="5">No vehicles found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-view" id="vehicle-card-view">
+                        <div id="no-vehicles-card-msg" class="empty-card-msg">No vehicles found.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="enquiry-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="enquiry-modal">&times;</span>
+            <h2>Enquiry Details</h2>
+            <form id="enquiry-form" class="form">
+                <input type="hidden" id="enquiry-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="enquiry-name">Customer Name:</label>
+                        <input type="text" id="enquiry-name" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="enquiry-phone">Customer Phone:</label>
+                        <input type="tel" id="enquiry-phone" readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="enquiry-email">Customer Email:</label>
+                    <input type="email" id="enquiry-email" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="enquiry-message">Message:</label>
+                    <textarea id="enquiry-message" rows="4" readonly></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="enquiry-status">Update Status:</label>
+                    <select id="enquiry-status" required>
+                        <option value="New">New</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="booking-modal">&times;</span>
+            <h2 id="booking-modal-title">Add New Booking</h2>
+            <form id="booking-form" class="form">
+                <input type="hidden" id="booking-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-name">Customer Name:</label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-phone">Customer Phone:</label>
+                        <input type="tel" id="customer-phone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="move-from">Move From (Address):</label>
+                    <input type="text" id="move-from" required>
+                </div>
+                <div class="form-group">
+                    <label for="move-to">Move To (Address):</label>
+                    <input type="text" id="move-to" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="move-date">Move Date:</label>
+                        <input type="date" id="move-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-amount">Amount (₹):</label>
+                        <input type="number" id="booking-amount" placeholder="e.g., 5000">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assign-driver">Assign Driver:</label>
+                        <select id="assign-driver">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assign-helper">Assign Helper:</label>
+                        <select id="assign-helper">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assign-vehicle">Assign Vehicle:</label>
+                        <select id="assign-vehicle">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-status">Status:</label>
+                        <select id="booking-status">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="driver-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="driver-modal">&times;</span>
+            <h2 id="driver-modal-title">Add New Staff Member</h2>
+            <form id="driver-form" class="form">
+                <input type="hidden" id="driver-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="driver-name">Full Name:</label>
+                        <input type="text" id="driver-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-phone">Phone:</label>
+                        <input type="tel" id="driver-phone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="driver-license">License No.:</label>
+                    <input type="text" id="driver-license" placeholder="e.g., HR-20 20230012345 (optional)">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="driver-role">Role:</label>
+                        <select id="driver-role" required>
+                            <option value="Driver">Driver</option>
+                            <option value="Helper">Helper</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-status">Status:</label>
+                        <select id="driver-status">
+                            <option value="Available">Available</option>
+                            <option value="On Duty">On Duty</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Member</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="vehicle-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="vehicle-modal">&times;</span>
+            <h2 id="vehicle-modal-title">Add New Vehicle</h2>
+            <form id="vehicle-form" class="form">
+                <input type="hidden" id="vehicle-id">
+                <div class="form-group">
+                    <label for="vehicle-name">Vehicle Name/Model:</label>
+                    <input type="text" id="vehicle-name" placeholder="e.g., Tata Ace, Eicher 14ft" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-reg">Registration No.:</label>
+                    <input type="text" id="vehicle-reg" placeholder="e.g., HR 20 AB 1234" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vehicle-type">Type:</label>
+                        <select id="vehicle-type" required>
+                            <option value="Truck">Truck</option>
+                            <option value="Van">Van</option>
+                            <option value="Mini-Truck">Mini-Truck</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicle-status">Status:</label>
+                        <select id="vehicle-status">
+                            <option value="Available">Available</option>
+                            <option value="In Use">In Use</option>
+                            <option value="Under Maintenance">Under Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Vehicle</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const ENQUIRIES_KEY = "packerEnquiries";
+            const BOOKINGS_KEY = "packerBookings";
+            const DRIVERS_KEY = "packerDrivers";
+            const VEHICLES_KEY = "packerVehicles";
+
+            const getData = (key) => JSON.parse(localStorage.getItem(key)) || [];
+            const saveData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+            const generateId = () => new Date().getTime();
+
+            const sidebar = document.getElementById("sidebar");
+            const menuToggle = document.getElementById("menu-toggle");
+            const pageTitle = document.getElementById("page-title");
+            const navLinks = document.querySelectorAll(".nav-link");
+            const views = document.querySelectorAll(".view");
+
+            const renderAll = () => {
+                renderEnquiries();
+                renderBookings();
+                renderDrivers();
+                renderVehicles();
+                updateDashboardStats();
+            };
+
+            function renderEnquiries() {
+                const enquiries = getData(ENQUIRIES_KEY);
+                const tableBody = document.getElementById("enquiry-table-body");
+                const cardView = document.getElementById("enquiry-card-view");
+                const noEnquiriesMsg = document.getElementById("no-enquiries-msg");
+                const noEnquiriesCardMsg = document.getElementById("no-enquiries-card-msg");
+                
+                tableBody.innerHTML = "";
+                cardView.innerHTML = "";
+                
+                if (enquiries.length === 0) {
+                    noEnquiriesMsg.classList.add("visible");
+                    noEnquiriesCardMsg.classList.add("visible");
+                    cardView.appendChild(noEnquiriesCardMsg);
+                } else {
+                    noEnquiriesMsg.classList.remove("visible");
+                    noEnquiriesCardMsg.classList.remove("visible");
+                    enquiries.sort((a, b) => b.id - a.id);
+                    
+                    enquiries.forEach(enquiry => {
+                        const enquiryDate = new Date(enquiry.id).toLocaleDateString();
+                        const shortMessage = enquiry.message.length > 50 ? 
+                            enquiry.message.substring(0, 50) + "..." : enquiry.message;
+
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${enquiryDate}</td>
+                            <td><strong>${enquiry.name}</strong></td>
+                            <td>${enquiry.phone}</td>
+                            <td title="${enquiry.message}">${shortMessage}</td>
+                            <td><span class="status ${enquiry.status}">${enquiry.status}</span></td>
+                            <td>
+                                <button class="btn-view" data-id="${enquiry.id}" data-type="enquiry">View</button>
+                                <button class="btn-delete" data-id="${enquiry.id}" data-type="enquiry">Delete</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+
+                        const card = document.createElement("div");
+                        card.className = "data-card";
+                        card.innerHTML = `
+                            <div class="data-card-header">
+                                <div>
+                                    <div class="data-card-title">${enquiry.name}</div>
+                                    <div class="data-card-subtitle">${enquiryDate}</div>
+                                </div>
+                                <span class="status ${enquiry.status}">${enquiry.status}</span>
+                            </div>
+                            <div class="data-card-body">
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Phone:</span>
+                                    <span class="data-card-value">${enquiry.phone}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Message:</span>
+                                    <span class="data-card-value">${shortMessage}</span>
+                                </div>
+                            </div>
+                            <div class="data-card-actions">
+                                <button class="btn-view" data-id="${enquiry.id}" data-type="enquiry">View/Update</button>
+                                <button class="btn-delete" data-id="${enquiry.id}" data-type="enquiry">Delete</button>
+                            </div>
+                        `;
+                        cardView.appendChild(card);
+                    });
+                }
+            }
+
+            function renderBookings() {
+                const bookings = getData(BOOKINGS_KEY);
+                const drivers = getData(DRIVERS_KEY);
+                const vehicles = getData(VEHICLES_KEY);
+                const tableBody = document.getElementById("booking-table-body");
+                const cardView = document.getElementById("booking-card-view");
+                const noBookingsMsg = document.getElementById("no-bookings-msg");
+                const noBookingsCardMsg = document.getElementById("no-bookings-card-msg");
+                
+                tableBody.innerHTML = "";
+                cardView.innerHTML = "";
+
+                if (bookings.length === 0) {
+                    noBookingsMsg.classList.add("visible");
+                    noBookingsCardMsg.classList.add("visible");
+                    cardView.appendChild(noBookingsCardMsg);
+                } else {
+                    noBookingsMsg.classList.remove("visible");
+                    noBookingsCardMsg.classList.remove("visible");
+                    
+                    bookings.forEach(booking => {
+                        const driver = drivers.find(d => d.id == booking.driverId);
+                        const helper = drivers.find(d => d.id == booking.helperId);
+                        const vehicle = vehicles.find(v => v.id == booking.vehicleId);
+
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td><strong>${booking.name}</strong><br><small style="color:var(--text-light)">${booking.phone}</small></td>
+                            <td title="${booking.from}">${booking.from.length > 30 ? booking.from.substring(0, 30) + '...' : booking.from}</td>
+                            <td title="${booking.to}">${booking.to.length > 30 ? booking.to.substring(0, 30) + '...' : booking.to}</td>
+                            <td>${new Date(booking.date).toLocaleDateString('en-GB')}</td>
+                            <td>${driver ? driver.name : '<em style="color:var(--text-light)">Not assigned</em>'}</td>
+                            <td>${helper ? helper.name : '<em style="color:var(--text-light)">Not assigned</em>'}</td>
+                            <td>${vehicle ? vehicle.name : '<em style="color:var(--text-light)">Not assigned</em>'}</td>
+                            <td><strong>₹${booking.amount || 'N/A'}</strong></td>
+                            <td><span class="status ${booking.status.replace(" ", "")}">${booking.status}</span></td>
+                            <td>
+                                <button class="btn-edit" data-id="${booking.id}" data-type="booking">Edit</button>
+                                <button class="btn-delete" data-id="${booking.id}" data-type="booking">Delete</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+
+                        const card = document.createElement("div");
+                        card.className = "data-card";
+                        card.innerHTML = `
+                            <div class="data-card-header">
+                                <div>
+                                    <div class="data-card-title">${booking.name}</div>
+                                    <div class="data-card-subtitle">${booking.phone}</div>
+                                </div>
+                                <span class="status ${booking.status.replace(" ", "")}">${booking.status}</span>
+                            </div>
+                            <div class="data-card-body">
+                                <div class="data-card-field">
+                                    <span class="data-card-label">From:</span>
+                                    <span class="data-card-value">${booking.from}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">To:</span>
+                                    <span class="data-card-value">${booking.to}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Date:</span>
+                                    <span class="data-card-value">${booking.date}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Driver:</span>
+                                    <span class="data-card-value">${driver ? driver.name : 'None'}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Helper:</span>
+                                    <span class="data-card-value">${helper ? helper.name : 'None'}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Vehicle:</span>
+                                    <span class="data-card-value">${vehicle ? vehicle.name : 'None'}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Amount:</span>
+                                    <span class="data-card-value">₹${booking.amount || 'N/A'}</span>
+                                </div>
+                            </div>
+                            <div class="data-card-actions">
+                                <button class="btn-edit" data-id="${booking.id}" data-type="booking">Edit</button>
+                                <button class="btn-delete" data-id="${booking.id}" data-type="booking">Delete</button>
+                            </div>
+                        `;
+                        cardView.appendChild(card);
+                    });
+                }
+                populateBookingFormDropdowns();
+            }
+
+            function renderDrivers() {
+                const drivers = getData(DRIVERS_KEY);
+                const tableBody = document.getElementById("driver-table-body");
+                const cardView = document.getElementById("driver-card-view");
+                const noDriversMsg = document.getElementById("no-drivers-msg");
+                const noDriversCardMsg = document.getElementById("no-drivers-card-msg");
+                
+                tableBody.innerHTML = "";
+                cardView.innerHTML = "";
+                
+                if (drivers.length === 0) {
+                    noDriversMsg.classList.add("visible");
+                    noDriversCardMsg.classList.add("visible");
+                    cardView.appendChild(noDriversCardMsg);
+                } else {
+                    noDriversMsg.classList.remove("visible");
+                    noDriversCardMsg.classList.remove("visible");
+                    
+                    drivers.forEach(driver => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td><strong>${driver.name}</strong></td>
+                            <td>${driver.phone}</td>
+                            <td><span style="display:inline-block;padding:4px 8px;background:var(--info-bg);color:var(--info);border-radius:6px;font-size:0.75rem;font-weight:600">${driver.role}</span></td>
+                            <td>${driver.license || '<em style="color:var(--text-light)">N/A</em>'}</td>
+                            <td><span class="status ${driver.status.replace(" ", "")}">${driver.status}</span></td>
+                            <td>
+                                <button class="btn-edit" data-id="${driver.id}" data-type="driver">Edit</button>
+                                <button class="btn-delete" data-id="${driver.id}" data-type="driver">Delete</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+
+                        const card = document.createElement("div");
+                        card.className = "data-card";
+                        card.innerHTML = `
+                            <div class="data-card-header">
+                                <div>
+                                    <div class="data-card-title">${driver.name}</div>
+                                    <div class="data-card-subtitle">${driver.role}</div>
+                                </div>
+                                <span class="status ${driver.status.replace(" ", "")}">${driver.status}</span>
+                            </div>
+                            <div class="data-card-body">
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Phone:</span>
+                                    <span class="data-card-value">${driver.phone}</span>
+                                </div>
+                                <div class="data-card-field">
+                                    <span class="data-card-label">License:</span>
+                                    <span class="data-card-value">${driver.license || 'N/A'}</span>
+                                </div>
+                            </div>
+                            <div class="data-card-actions">
+                                <button class="btn-edit" data-id="${driver.id}" data-type="driver">Edit</button>
+                                <button class="btn-delete" data-id="${driver.id}" data-type="driver">Delete</button>
+                            </div>
+                        `;
+                        cardView.appendChild(card);
+                    });
+                }
+                populateBookingFormDropdowns();
+            }
+
+            function renderVehicles() {
+                const vehicles = getData(VEHICLES_KEY);
+                const tableBody = document.getElementById("vehicle-table-body");
+                const cardView = document.getElementById("vehicle-card-view");
+                const noVehiclesMsg = document.getElementById("no-vehicles-msg");
+                const noVehiclesCardMsg = document.getElementById("no-vehicles-card-msg");
+                
+                tableBody.innerHTML = "";
+                cardView.innerHTML = "";
+
+                if (vehicles.length === 0) {
+                    noVehiclesMsg.classList.add("visible");
+                    noVehiclesCardMsg.classList.add("visible");
+                    cardView.appendChild(noVehiclesCardMsg);
+                } else {
+                    noVehiclesMsg.classList.remove("visible");
+                    noVehiclesCardMsg.classList.remove("visible");
+                    
+                    vehicles.forEach(vehicle => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td><strong>${vehicle.name}</strong></td>
+                            <td><span style="font-family:monospace;background:var(--bg);padding:4px 8px;border-radius:6px">${vehicle.reg}</span></td>
+                            <td>${vehicle.type}</td>
+                            <td><span class="status ${vehicle.status.replace(" ", "")}">${vehicle.status}</span></td>
+                            <td>
+                                <button class="btn-edit" data-id="${vehicle.id}" data-type="vehicle">Edit</button>
+                                <button class="btn-delete" data-id="${vehicle.id}" data-type="vehicle">Delete</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+
+                        const card = document.createElement("div");
+                        card.className = "data-card";
+                        card.innerHTML = `
+                            <div class="data-card-header">
+                                <div>
+                                    <div class="data-card-title">${vehicle.name}</div>
+                                    <div class="data-card-subtitle">${vehicle.reg}</div>
+                                </div>
+                                <span class="status ${vehicle.status.replace(" ", "")}">${vehicle.status}</span>
+                            </div>
+                            <div class="data-card-body">
+                                <div class="data-card-field">
+                                    <span class="data-card-label">Type:</span>
+                                    <span class="data-card-value">${vehicle.type}</span>
+                                </div>
+                            </div>
+                            <div class="data-card-actions">
+                                <button class="btn-edit" data-id="${vehicle.id}" data-type="vehicle">Edit</button>
+                                <button class="btn-delete" data-id="${vehicle.id}" data-type="vehicle">Delete</button>
+                            </div>
+                        `;
+                        cardView.appendChild(card);
+                    });
+                }
+                populateBookingFormDropdowns();
+            }
+
+            function updateDashboardStats() {
+                const enquiries = getData(ENQUIRIES_KEY);
+                const bookings = getData(BOOKINGS_KEY);
+                const drivers = getData(DRIVERS_KEY);
+                const vehicles = getData(VEHICLES_KEY);
+
+                document.getElementById("stat-new-enquiries").textContent = enquiries.filter(e => e.status === "New").length;
+                document.getElementById("stat-total-bookings").textContent = bookings.length;
+                document.getElementById("stat-available-drivers").textContent = drivers.filter(d => d.status === "Available").length;
+                document.getElementById("stat-available-vehicles").textContent = vehicles.filter(v => v.status === "Available").length;
+            }
+
+            function populateBookingFormDropdowns() {
+                const drivers = getData(DRIVERS_KEY);
+                const vehicles = getData(VEHICLES_KEY);
+                const driverSelect = document.getElementById("assign-driver");
+                const helperSelect = document.getElementById("assign-helper");
+                const vehicleSelect = document.getElementById("assign-vehicle");
+
+                const currentDriver = driverSelect.value;
+                const currentHelper = helperSelect.value;
+                const currentVehicle = vehicleSelect.value;
+
+                driverSelect.innerHTML = '<option value="">Select Driver...</option>';
+                helperSelect.innerHTML = '<option value="">Select Helper...</option>';
+                vehicleSelect.innerHTML = '<option value="">Select Vehicle...</option>';
+
+                drivers.filter(d => d.status === 'Available').forEach(d => {
+                    const option = `<option value="${d.id}">${d.name} (${d.role})</option>`;
+                    driverSelect.innerHTML += option;
+                    helperSelect.innerHTML += option;
+                });
+                
+                vehicles.filter(v => v.status === 'Available').forEach(v => {
+                    vehicleSelect.innerHTML += `<option value="${v.id}">${v.name} (${v.reg})</option>`;
+                });
+
+                driverSelect.value = currentDriver;
+                helperSelect.value = currentHelper;
+                vehicleSelect.value = currentVehicle;
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute("href").substring(1);
+                    const targetView = document.getElementById(targetId + "-view");
+                    const targetTitle = link.textContent.replace(link.querySelector('.icon').textContent, '').trim();
+
+                    pageTitle.textContent = targetTitle;
+                    views.forEach(view => view.classList.remove("active"));
+                    targetView.classList.add("active");
+                    navLinks.forEach(nav => nav.classList.remove("active"));
+                    link.classList.add("active");
+
+                    if (window.innerWidth <= 1024) {
+                        sidebar.classList.remove("active");
+                    }
+                });
+            });
+
+            menuToggle.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+            });
+
+            const openModal = (modalId) => document.getElementById(modalId).style.display = "block";
+            const closeModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                modal.style.display = "none";
+                const form = modal.querySelector('form');
+                if (form) {
+                    form.reset();
+                    const idInput = form.querySelector('input[type="hidden"]');
+                    if (idInput) idInput.value = "";
+                }
+            };
+
+            document.getElementById("add-booking-btn").addEventListener("click", () => {
+                document.getElementById("booking-modal-title").textContent = "Add New Booking";
+                populateBookingFormDropdowns();
+                openModal("booking-modal");
+            });
+
+            document.getElementById("add-driver-btn").addEventListener("click", () => {
+                document.getElementById("driver-modal-title").textContent = "Add New Staff Member";
+                openModal("driver-modal");
+            });
+
+            document.getElementById("add-vehicle-btn").addEventListener("click", () => {
+                document.getElementById("vehicle-modal-title").textContent = "Add New Vehicle";
+                openModal("vehicle-modal");
+            });
+
+            document.querySelectorAll(".close-btn").forEach(btn => {
+                btn.addEventListener("click", () => closeModal(btn.dataset.modal));
+            });
+
+            window.addEventListener("click", (e) => {
+                document.querySelectorAll(".modal").forEach(modal => {
+                    if (e.target === modal) closeModal(modal.id);
+                });
+            });
+
+            document.getElementById("enquiry-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("enquiry-id").value;
+                const enquiries = getData(ENQUIRIES_KEY);
+                const index = enquiries.findIndex(enq => enq.id == id);
+                
+                if (index !== -1) {
+                    enquiries[index].status = document.getElementById("enquiry-status").value;
+                    saveData(ENQUIRIES_KEY, enquiries);
+                    renderAll();
+                    closeModal("enquiry-modal");
+                }
+            });
+
+            document.getElementById("booking-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("booking-id").value;
+                const bookings = getData(BOOKINGS_KEY);
+                
+                const bookingData = {
+                    id: id ? parseInt(id) : generateId(),
+                    name: document.getElementById("customer-name").value,
+                    phone: document.getElementById("customer-phone").value,
+                    from: document.getElementById("move-from").value,
+                    to: document.getElementById("move-to").value,
+                    date: document.getElementById("move-date").value,
+                    amount: document.getElementById("booking-amount").value,
+                    status: document.getElementById("booking-status").value,
+                    driverId: document.getElementById("assign-driver").value,
+                    helperId: document.getElementById("assign-helper").value,
+                    vehicleId: document.getElementById("assign-vehicle").value,
+                };
+
+                if (id) {
+                    const index = bookings.findIndex(b => b.id == id);
+                    if (index !== -1) bookings[index] = bookingData;
+                } else {
+                    bookings.push(bookingData);
+                }
+                
+                saveData(BOOKINGS_KEY, bookings);
+                renderAll();
+                closeModal("booking-modal");
+            });
+
+            document.getElementById("driver-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("driver-id").value;
+                const drivers = getData(DRIVERS_KEY);
+
+                const driverData = {
+                    id: id ? parseInt(id) : generateId(),
+                    name: document.getElementById("driver-name").value,
+                    phone: document.getElementById("driver-phone").value,
+                    license: document.getElementById("driver-license").value,
+                    role: document.getElementById("driver-role").value,
+                    status: document.getElementById("driver-status").value,
+                };
+
+                if (id) {
+                    const index = drivers.findIndex(d => d.id == id);
+                    if (index !== -1) drivers[index] = driverData;
+                } else {
+                    drivers.push(driverData);
+                }
+                
+                saveData(DRIVERS_KEY, drivers);
+                renderAll();
+                closeModal("driver-modal");
+            });
+
+            document.getElementById("vehicle-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("vehicle-id").value;
+                const vehicles = getData(VEHICLES_KEY);
+
+                const vehicleData = {
+                    id: id ? parseInt(id) : generateId(),
+                    name: document.getElementById("vehicle-name").value,
+                    reg: document.getElementById("vehicle-reg").value,
+                    type: document.getElementById("vehicle-type").value,
+                    status: document.getElementById("vehicle-status").value,
+                };
+
+                if (id) {
+                    const index = vehicles.findIndex(v => v.id == id);
+                    if (index !== -1) vehicles[index] = vehicleData;
+                } else {
+                    vehicles.push(vehicleData);
+                }
+                
+                saveData(VEHICLES_KEY, vehicles);
+                renderAll();
+                closeModal("vehicle-modal");
+            });
+
+            document.querySelector("main").addEventListener("click", (e) => {
+                const id = e.target.dataset.id;
+                const type = e.target.dataset.type;
+                if (!id || !type) return;
+
+                let key, modalId;
+                switch(type) {
+                    case 'enquiry': key = ENQUIRIES_KEY; modalId = 'enquiry-modal'; break;
+                    case 'booking': key = BOOKINGS_KEY; modalId = 'booking-modal'; break;
+                    case 'driver': key = DRIVERS_KEY; modalId = 'driver-modal'; break;
+                    case 'vehicle': key = VEHICLES_KEY; modalId = 'vehicle-modal'; break;
+                    default: return;
+                }
+
+                if (e.target.classList.contains("btn-delete")) {
+                    if (confirm("Are you sure you want to delete this item?")) {
+                        let data = getData(key);
+                        data = data.filter(item => item.id != id);
+                        saveData(key, data);
+                        renderAll();
+                    }
+                }
+
+                if (e.target.classList.contains("btn-edit") || e.target.classList.contains("btn-view")) {
+                    const data = getData(key).find(item => item.id == id);
+                    if (!data) return;
+
+                    if (type === "enquiry") {
+                        document.getElementById("enquiry-id").value = data.id;
+                        document.getElementById("enquiry-name").value = data.name;
+                        document.getElementById("enquiry-phone").value = data.phone;
+                        document.getElementById("enquiry-email").value = data.email;
+                        document.getElementById("enquiry-message").value = data.message;
+                        document.getElementById("enquiry-status").value = data.status;
+                    }
+                    if (type === "booking") {
+                        document.getElementById("booking-modal-title").textContent = "Edit Booking";
+                        document.getElementById("booking-id").value = data.id;
+                        document.getElementById("customer-name").value = data.name;
+                        document.getElementById("customer-phone").value = data.phone;
+                        document.getElementById("move-from").value = data.from;
+                        document.getElementById("move-to").value = data.to;
+                        document.getElementById("move-date").value = data.date;
+                        document.getElementById("booking-amount").value = data.amount;
+                        document.getElementById("booking-status").value = data.status;
+                        
+                        populateBookingFormDropdowns();
+                        
+                        document.getElementById("assign-driver").value = data.driverId;
+                        document.getElementById("assign-helper").value = data.helperId;
+                        document.getElementById("assign-vehicle").value = data.vehicleId;
+                    }
+                    if (type === "driver") {
+                        document.getElementById("driver-modal-title").textContent = "Edit Staff Member";
+                        document.getElementById("driver-id").value = data.id;
+                        document.getElementById("driver-name").value = data.name;
+                        document.getElementById("driver-phone").value = data.phone;
+                        document.getElementById("driver-license").value = data.license;
+                        document.getElementById("driver-role").value = data.role;
+                        document.getElementById("driver-status").value = data.status;
+                    }
+                    if (type === "vehicle") {
+                        document.getElementById("vehicle-modal-title").textContent = "Edit Vehicle";
+                        document.getElementById("vehicle-id").value = data.id;
+                        document.getElementById("vehicle-name").value = data.name;
+                        document.getElementById("vehicle-reg").value = data.reg;
+                        document.getElementById("vehicle-type").value = data.type;
+                        document.getElementById("vehicle-status").value = data.status;
+                    }
+                    openModal(modalId);
+                }
+            });
+
+            renderAll();
+        });
+    </script>
+</body>
+</html>
